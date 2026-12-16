@@ -1,0 +1,173 @@
+@import url('https://fonts.googleapis.com/css2?family=Jost:ital,wght@0,100..900;1,100..900&family=Roboto:ital,wght@0,100..900;1,100..900&display=swap');
+* {
+    letter-spacing: 1px;
+    scrollbar-width: thin;
+    scrollbar-color: #2e3244 transparent;
+    font-family: "Jost", sans-serif;
+}
+
+.swal2-actions button {
+    min-width: 200px;
+}
+
+::-webkit-scrollbar {
+    width: 6px;
+    height: 6px;
+}
+
+::-webkit-scrollbar-track {
+    background: transparent;
+}
+
+::-webkit-scrollbar-thumb {
+    background-color: #2e3244;
+    border-radius: 10px;
+}
+
+    ::-webkit-scrollbar-thumb:hover {
+        background-color: #4f46e5;
+    }
+
+::-webkit-scrollbar-button {
+    display: none;
+    width: 0;
+    height: 0;
+}
+
+::-webkit-scrollbar-corner {
+    background: transparent;
+}
+
+html {
+    font-size: 14px;
+}
+
+@media (min-width: 768px) {
+    html {
+        font-size: 16px;
+    }
+}
+
+.btn:focus, .btn:active:focus, .btn-link.nav-link:focus, .form-control:focus, .form-check-input:focus {
+    box-shadow: 0 0 0 0.1rem white, 0 0 0 0.25rem #258cfb;
+}
+
+html {
+    position: relative;
+    min-height: 100%;
+}
+
+body {
+    padding: 20px;
+    background-image: radial-gradient(circle at 15% 10%, rgba(13, 110, 253, 0.12) 0%, transparent 45%), radial-gradient(circle at 85% 90%, rgba(102, 16, 242, 0.08) 0%, transparent 45%), linear-gradient(180deg, #16191e 0%, #121417 100%);
+    background-size: 300% 300%;
+    background-attachment: fixed;
+    min-height: 100vh;
+    animation: gradientSweep 5s ease infinite;
+}
+
+@keyframes gradientSweep {
+    0% {
+        background-position: 0% 50%;
+    }
+
+    50% {
+        background-position: 100% 50%;
+    }
+
+    100% {
+        background-position: 0% 50%;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    body {
+        animation: none;
+    }
+}
+
+
+.side-dock {
+    position: fixed;
+    right: 24px;
+    top: 50%;
+    transform: translateY(-50%);
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+    padding: 12px 10px;
+    background: rgba(255, 255, 255, 0.03);
+    backdrop-filter: blur(12px);
+    -webkit-backdrop-filter: blur(12px);
+    border: 1px solid rgba(255, 255, 255, 0.08);
+    border-radius: 999px;
+    box-shadow: 0 8px 32px rgba(0, 0, 0, 0.4);
+    z-index: 1000;
+}
+
+.dock-btn {
+    position: relative;
+    width: 44px;
+    height: 44px;
+    border-radius: 50%;
+    border: 1px solid rgba(255, 255, 255, 0.1);
+    background: rgba(255, 255, 255, 0.04);
+    color: #a1a1aa;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    transition: all 0.25s cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+    .dock-btn svg {
+        width: 20px;
+        height: 20px;
+        transition: transform 0.25s ease;
+    }
+
+    /* Hover & Active States */
+    .dock-btn:hover,
+    .dock-btn.active {
+        color: #ffffff;
+        background: rgba(99, 102, 241, 0.2); /* Subtle indigo/violet accent */
+        border-color: rgba(99, 102, 241, 0.6);
+        box-shadow: 0 0 15px rgba(99, 102, 241, 0.3);
+        transform: scale(1.08);
+    }
+
+    /* Left-side Tooltip */
+    .dock-btn::before {
+        content: attr(data-tooltip);
+        position: absolute;
+        right: 58px;
+        background: #1e1d2b;
+        color: #f4f4f5;
+        font-family: system-ui, -apple-system, sans-serif;
+        font-size: 12px;
+        font-weight: 500;
+        white-space: nowrap;
+        padding: 6px 12px;
+        border-radius: 6px;
+        border: 1px solid rgba(255, 255, 255, 0.1);
+        opacity: 0;
+        pointer-events: none;
+        transform: translateX(8px);
+        transition: all 0.2s ease;
+        box-shadow: 0 4px 12px rgba(0, 0, 0, 0.3);
+    }
+
+    .dock-btn:hover::before {
+        opacity: 1;
+        transform: translateX(0);
+    }
+
+@keyframes shrinkProgress {
+    from {
+        transform: scaleX(1);
+    }
+
+    to {
+        transform: scaleX(0);
+    }
+}
