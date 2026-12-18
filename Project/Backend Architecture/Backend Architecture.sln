@@ -1,9 +1,26 @@
 ﻿
 Microsoft Visual Studio Solution File, Format Version 12.00
 # Visual Studio Version 17
-VisualStudioVersion = 17.14.37930.15 d17.14
+VisualStudioVersion = 17.14.37930.15
 MinimumVisualStudioVersion = 10.0.40219.1
 Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "App.Web", "App.Web\App.Web.csproj", "{3ADC4B0A-C656-4D23-8D40-3DACD96853E0}"
+EndProject
+Project("{00D1A9C2-B5F0-4AF3-8072-F6C62B433612}") = "SQLServer", "App.SQLServer\SQLServer.sqlproj", "{4316E5FA-50BD-44B0-BC66-34BD5A986E28}"
+EndProject
+Project("{2150E333-8FDC-42A3-9474-1A3956D46DE8}") = "App", "App", "{02EA681E-C7D8-13C7-8484-4AC65E1B71E8}"
+EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "Infrastructures", "Infrastructures\Infrastructures.csproj", "{9F304EBA-6ADD-4070-BB54-ABCDD758B05F}"
+EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "SharedDomain", "SharedDomain\SharedDomain.csproj", "{7D94F4F0-D37A-47D0-999E-43E40DE0E7F9}"
+EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "DatabaseAccess", "DatabaseAccess\DatabaseAccess.csproj", "{D07E8033-CA9A-4D24-AA64-651471C9568D}"
+EndProject
+Project("{2150E333-8FDC-42A3-9474-1A3956D46DE8}") = "Tools", "Tools", "{A549BC56-3683-44D5-8883-1E9A941AC166}"
+	ProjectSection(SolutionItems) = preProject
+		Database first migration command.txt = Database first migration command.txt
+	EndProjectSection
+EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "EndPointLatencyTester", "EndPointLatencyTester\EndPointLatencyTester.csproj", "{B18D7D4A-F166-48FF-93A8-D7BE08AC73EB}"
 EndProject
 Global
 	GlobalSection(SolutionConfigurationPlatforms) = preSolution
@@ -15,9 +32,35 @@ Global
 		{3ADC4B0A-C656-4D23-8D40-3DACD96853E0}.Debug|Any CPU.Build.0 = Debug|Any CPU
 		{3ADC4B0A-C656-4D23-8D40-3DACD96853E0}.Release|Any CPU.ActiveCfg = Release|Any CPU
 		{3ADC4B0A-C656-4D23-8D40-3DACD96853E0}.Release|Any CPU.Build.0 = Release|Any CPU
+		{4316E5FA-50BD-44B0-BC66-34BD5A986E28}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{4316E5FA-50BD-44B0-BC66-34BD5A986E28}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{4316E5FA-50BD-44B0-BC66-34BD5A986E28}.Debug|Any CPU.Deploy.0 = Debug|Any CPU
+		{4316E5FA-50BD-44B0-BC66-34BD5A986E28}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{4316E5FA-50BD-44B0-BC66-34BD5A986E28}.Release|Any CPU.Build.0 = Release|Any CPU
+		{4316E5FA-50BD-44B0-BC66-34BD5A986E28}.Release|Any CPU.Deploy.0 = Release|Any CPU
+		{9F304EBA-6ADD-4070-BB54-ABCDD758B05F}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{9F304EBA-6ADD-4070-BB54-ABCDD758B05F}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{9F304EBA-6ADD-4070-BB54-ABCDD758B05F}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{9F304EBA-6ADD-4070-BB54-ABCDD758B05F}.Release|Any CPU.Build.0 = Release|Any CPU
+		{7D94F4F0-D37A-47D0-999E-43E40DE0E7F9}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{7D94F4F0-D37A-47D0-999E-43E40DE0E7F9}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{7D94F4F0-D37A-47D0-999E-43E40DE0E7F9}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{7D94F4F0-D37A-47D0-999E-43E40DE0E7F9}.Release|Any CPU.Build.0 = Release|Any CPU
+		{D07E8033-CA9A-4D24-AA64-651471C9568D}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{D07E8033-CA9A-4D24-AA64-651471C9568D}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{D07E8033-CA9A-4D24-AA64-651471C9568D}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{D07E8033-CA9A-4D24-AA64-651471C9568D}.Release|Any CPU.Build.0 = Release|Any CPU
+		{B18D7D4A-F166-48FF-93A8-D7BE08AC73EB}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{B18D7D4A-F166-48FF-93A8-D7BE08AC73EB}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{B18D7D4A-F166-48FF-93A8-D7BE08AC73EB}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{B18D7D4A-F166-48FF-93A8-D7BE08AC73EB}.Release|Any CPU.Build.0 = Release|Any CPU
 	EndGlobalSection
 	GlobalSection(SolutionProperties) = preSolution
 		HideSolutionNode = FALSE
+	EndGlobalSection
+	GlobalSection(NestedProjects) = preSolution
+		{3ADC4B0A-C656-4D23-8D40-3DACD96853E0} = {02EA681E-C7D8-13C7-8484-4AC65E1B71E8}
+		{B18D7D4A-F166-48FF-93A8-D7BE08AC73EB} = {A549BC56-3683-44D5-8883-1E9A941AC166}
 	EndGlobalSection
 	GlobalSection(ExtensibilityGlobals) = postSolution
 		SolutionGuid = {D1FEBB44-D54F-4503-BE5C-7F41E9A3DF19}

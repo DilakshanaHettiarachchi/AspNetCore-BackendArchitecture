@@ -1,7 +1,19 @@
+using DatabaseAccess.Persistence;
+using Microsoft.EntityFrameworkCore;
+
 var builder = WebApplication.CreateBuilder(args);
 
 // Add services to the container.
+var connectionString = builder.Configuration.GetConnectionString("DefaultConnection") ?? throw new InvalidOperationException("Connection string 'DefaultConnection' not found.");
+builder.Services.AddDbContext<AppDbContext>(options => options.UseSqlServer(connectionString));
 builder.Services.AddControllersWithViews();
+
+#region Services
+builder.Services.AddSingleton<Infrastructures.Services.ICachedPageService, Infrastructures.Services.CachedPageService>();
+builder.Services.AddSingleton<Infrastructures.Services.IMasterDataStoreService, Infrastructures.Services.MasterDataStoreService>();
+
+builder.Services.AddHostedService<Infrastructures.Services.ApplicationBootupService>();
+#endregion
 
 var app = builder.Build();
 
@@ -16,5 +28,5 @@ app.UseHttpsRedirection();
 app.UseStaticFiles();
 app.UseRouting();
 app.UseAuthorization();
-app.MapControllerRoute(name: "default", pattern: "{controller=Home}/{action=Index}/{id?}");
+app.MapControllerRoute(name: "default", pattern: "{controller=home}/{action=index}/{id?}");
 app.Run();

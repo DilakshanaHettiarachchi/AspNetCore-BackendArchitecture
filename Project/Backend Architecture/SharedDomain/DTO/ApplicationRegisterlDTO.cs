@@ -1,0 +1,13 @@
+﻿namespace SharedDomain.DTO
+{
+    public class ApplicationRegisterlDTO
+    {
+        public string NIC { get; set; } = string.Empty;
+        public string NameWithInitials { get; set; } = string.Empty;
+        public DateOnly? DOB { get; set; }
+        public string Phone { get; set; } = string.Empty;
+        public string Email { get; set; } = string.Empty;
+        public string Address { get; set; } = string.Empty;
+        public string OccupationId { get; set; } = string.Empty;
+    }
+}

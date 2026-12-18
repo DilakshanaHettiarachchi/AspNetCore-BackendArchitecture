@@ -1,0 +1,46 @@
+-- Disabled ----------------------------------------------------------------------------------------------------
+End point latency tester (Asp .Net Core 8 (C#) Backend Architecture)
+................................................................................................................
+Launch properties : targetUrl                   = http://localhost:5144/application/register
+Launch properties : totalRequests               = 100000
+Launch properties : concurrency                 = 256 (Parallel active workers)
+Launch properties : pooledConnectionLifetime    = 2
+Warmup Status: 200 OK | Encoding:
+................................................................................................................
+
+[HttpClient.GetAsync] Blasting 100,000 GET requests to http://localhost:5144/application/register (Concurrency: 256)
+Processed: 100000 / 100,000 | OK: 100,000 | Fail: 0 | Max Latency: 384.26 ms
+................................................................................................................
+Total Time     : 14.49 seconds
+Throughput     : 6,902 RPS (Requests/sec)
+200 OK Count   : 100,000
+Failed/Dropped : 0
+Max Latency    : 384.26 ms
+Wire Data Read : 905.61 MB
+................................................................................................................
+Press any key to exit...
+
+
+
+
+-- Enabled -----------------------------------------------------------------------------------------------------
+End point latency tester (Asp .Net Core 8 (C#) Backend Architecture)
+................................................................................................................
+Launch properties : targetUrl                   = http://localhost:5144/application/register
+Launch properties : totalRequests               = 100000
+Launch properties : concurrency                 = 256 (Parallel active workers)
+Launch properties : pooledConnectionLifetime    = 2
+Warmup Status: 200 OK | Encoding: br
+................................................................................................................
+
+[HttpClient.GetAsync] Blasting 100,000 GET requests to http://localhost:5144/application/register (Concurrency: 256)
+Processed: 100000 / 100,000 | OK: 100,000 | Fail: 0 | Max Latency: 266.07 ms
+................................................................................................................
+Total Time     : 6.94 seconds
+Throughput     : 14,417 RPS (Requests/sec)
+200 OK Count   : 100,000
+Failed/Dropped : 0
+Max Latency    : 266.07 ms
+Wire Data Read : 218.20 MB
+................................................................................................................
+Press any key to exit...

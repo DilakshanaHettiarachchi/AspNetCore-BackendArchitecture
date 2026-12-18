@@ -1,0 +1,92 @@
+﻿@model SharedDomain.ViewModels.ApplicationRegisterViewModel
+@{
+    ViewData["Title"] = "Application";
+}
+
+<div class="text-center">
+    <h3 class="display-6">
+        <b>Public Application</b>
+    </h3>
+    <p>
+        Public exposed register (Submit) application for test realtime in 3rd party bots and browser extensions.
+    </p>
+</div>
+<hr />
+
+<div class="container py-5">
+    <div class="row justify-content-center">
+        <div class="col-md-8 col-lg-8">
+            <div class="card shadow-sm border-0">
+                <div class="card-header bg-success text-white py-3">
+                    <h5 class="mb-0 text-center">Register Person (Public Application)</h5>
+                </div>
+
+                <div class="card-body p-4">
+                    <form id="applicationRegisterForm" novalidate>
+                        <input asp-for="RequestVersion" type="hidden" value=""/>
+                        <input asp-for="VerificationToken" type="hidden" value="" />
+
+                        <div class="mb-3">
+                            <label asp-for="NIC" class="form-label">NIC Number *</label>
+                            <input asp-for="NIC" class="form-control" placeholder="199716200123 or 971620123V" maxlength="12" />
+                            <span asp-validation-for="NIC" class="text-danger small"></span>
+                        </div>
+
+                        <div class="mb-3">
+                            <label asp-for="NameWithInitials" class="form-label">Name with Initials *</label>
+                            <input asp-for="NameWithInitials" class="form-control" placeholder="D. Hettiarachchi" maxlength="128" />
+                            <span asp-validation-for="NameWithInitials" class="text-danger small"></span>
+                        </div>
+
+                        <div class="row">
+                            <div class="col-md-6 mb-3">
+                                <label asp-for="DOB" class="form-label">Date of Birth *</label>
+                                <input asp-for="DOB" type="date" class="form-control" />
+                                <span asp-validation-for="DOB" class="text-danger small"></span>
+                            </div>
+
+                            <div class="col-md-6 mb-3">
+                                <label asp-for="Phone" class="form-label">Mobile Number *</label>
+                                <input asp-for="Phone" class="form-control" placeholder="0771234567" maxlength="20" />
+                                <span asp-validation-for="Phone" class="text-danger small"></span>
+                            </div>
+                        </div>
+
+                        <div class="mb-3">
+                            <label asp-for="Email" class="form-label">Email Address *</label>
+                            <input asp-for="Email" type="email" class="form-control" placeholder="name@example.com" maxlength="128" />
+                            <span asp-validation-for="Email" class="text-danger small"></span>
+                        </div>
+
+                        <div class="mb-3">
+                            <label asp-for="OccupationId" class="form-label">Select Occupation *</label>
+                            <select asp-for="OccupationId" class="form-select">
+                                <option value="">-- Choose a Occupation --</option>
+                            </select>
+                            <span asp-validation-for="OccupationId" class="text-danger small"></span>
+                        </div>
+
+                        <div class="mb-4">
+                            <label asp-for="Address" class="form-label">Permanent Address *</label>
+                            <textarea asp-for="Address" class="form-control" rows="2" maxlength="256" placeholder="(Add reachable address)"></textarea>
+                            <span asp-validation-for="Address" class="text-danger small"></span>
+                        </div>
+
+                        <div class="d-grid">
+                            <button type="submit" id="btnSubmit" class="my-1 btn btn-primary py-2 fw-semibold">
+                                Submit Application
+                            </button>
+                            <button type="reset" id="btnReset" onclick="window.location.reload();" class="my-1 btn btn-secondary py-2 fw-semibold">
+                                New Application Submit
+                            </button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+    <script src="~/js/application-register.js?v=1.0.0.0" defer></script>
+}
