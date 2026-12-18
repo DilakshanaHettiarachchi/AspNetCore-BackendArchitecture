@@ -16,9 +16,10 @@ namespace App.Web.Controllers
         }
 
         [HttpPost("/application/create")]
-        [VerifyRequestVersion]
-        [VerificationToken]
-        public JsonResult Create(ApplicationRegisterlDTO model)
+        [VerifyRequestVersion(jsonResponse: true)]
+        [VerificationToken(jsonResponse: true)]
+        [ValidateModel(typeof(ApplicationRegisterlDTO), jsonResponse: true)]
+        public JsonResult Create([FromBody] ApplicationRegisterlDTO model)
         {
             return new JsonResult(new AjaxSubmitResponseDTO
             {

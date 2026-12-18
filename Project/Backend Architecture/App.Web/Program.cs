@@ -1,5 +1,7 @@
 using DatabaseAccess.Persistence;
+using FluentValidation;
 using Microsoft.EntityFrameworkCore;
+using SharedDomain.Validators;
 
 var builder = WebApplication.CreateBuilder(args);
 
@@ -12,7 +14,10 @@ builder.Services.AddControllersWithViews();
 builder.Services.AddSingleton<Infrastructures.Services.ICachedPageService, Infrastructures.Services.CachedPageService>();
 builder.Services.AddSingleton<Infrastructures.Services.IMasterDataStoreService, Infrastructures.Services.MasterDataStoreService>();
 
+builder.Services.AddValidatorsFromAssemblyContaining<ApplicationRegisterValidator>();
+
 builder.Services.AddHostedService<Infrastructures.Services.ApplicationBootupService>();
+
 #endregion
 
 var app = builder.Build();

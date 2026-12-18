@@ -6,6 +6,12 @@ using System.Security.Cryptography;
 
 namespace Infrastructures.Attributes
 {
+    /// <summary>
+    /// Attribute that enforces API request version validation by comparing a specified request header against the
+    /// server version.
+    /// </summary>
+    /// <remarks>Apply to controllers or actions to ensure clients are using the correct data version. Returns
+    /// a 409 Conflict response if the versions do not match.</remarks>
     [AttributeUsage(AttributeTargets.Method | AttributeTargets.Class, AllowMultiple = false)]
     public sealed class VerifyRequestVersionAttribute : TypeFilterAttribute
     {

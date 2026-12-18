@@ -1,15 +1,14 @@
-﻿using System.Configuration;
-using System.Diagnostics;
+﻿using System.Diagnostics;
 using System.Net;
 
 namespace EndPointLatencyTester
 {
     internal static class Program
     {
-        private static string targetUrl = "http://localhost:5144/application/register";
-        private static int totalRequests = 100_000;
-        private static int concurrency = 256; // Parallel active workers
-        private static double pooledConnectionLifetime = 2; // Minutes
+        private readonly static string targetUrl = "http://localhost:5144/application/register";
+        private readonly static int totalRequests = 100_000;
+        private readonly static int concurrency = 256; // Parallel active workers
+        private readonly static double pooledConnectionLifetime = 2; // Minutes
 
         private static long okCount = 0;
         private static long failCount = 0;
