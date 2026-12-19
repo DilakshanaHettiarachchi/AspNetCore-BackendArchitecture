@@ -10,4 +10,15 @@
         public string Address { get; set; } = string.Empty;
         public string OccupationId { get; set; } = string.Empty;
     }
+
+    public readonly record struct ApplicationRegisterlDTOStruct(
+        string Id,
+        string NIC,
+        string NameWithInitials,
+        DateOnly DOB,
+        string Phone,
+        string Email,
+        string Address,
+        int OccupationId
+    );
 }

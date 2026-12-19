@@ -60,11 +60,16 @@
     <Folder Include="Stored Procedures" />
     <Folder Include="Schema" />
     <Folder Include="Scripts" />
+    <Folder Include="Table Parameters" />
+    <Folder Include="Sequences" />
   </ItemGroup>
   <ItemGroup>
     <Build Include="Schema\schema_mock.sql" />
     <Build Include="Tables\mock.Occupation.sql" />
     <Build Include="Tables\mock.Application.sql" />
+    <Build Include="Stored Procedures\usp_BulkInsertPersons.sql" />
+    <Build Include="Table Parameters\PersonRegisterBatchType.sql" />
+    <Build Include="Sequences\Seq_PersonCode.sql" />
   </ItemGroup>
   <ItemGroup>
     <None Include="SQLServer.publish.xml" />

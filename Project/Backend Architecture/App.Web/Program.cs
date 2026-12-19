@@ -1,5 +1,6 @@
 using DatabaseAccess.Persistence;
 using FluentValidation;
+using Infrastructures.Storage;
 using Microsoft.EntityFrameworkCore;
 using SharedDomain.Validators;
 
@@ -13,11 +14,15 @@ builder.Services.AddControllersWithViews();
 #region Services
 builder.Services.AddSingleton<Infrastructures.Services.ICachedPageService, Infrastructures.Services.CachedPageService>();
 builder.Services.AddSingleton<Infrastructures.Services.IMasterDataStoreService, Infrastructures.Services.MasterDataStoreService>();
+builder.Services.AddSingleton<Infrastructures.Services.IApplicationManagementService, Infrastructures.Services.ApplicationManagementService>();
+
+string applicationWALPath = Path.Combine(builder.Environment.ContentRootPath, "App_Data", "Application_WAL_Queue");
+builder.Services.AddSingleton(new ApplicationRollingDiskWALQueue(applicationWALPath)); ///Application WAL Queue
 
 builder.Services.AddValidatorsFromAssemblyContaining<ApplicationRegisterValidator>();
 
 builder.Services.AddHostedService<Infrastructures.Services.ApplicationBootupService>();
-
+builder.Services.AddSingleton<IHostedService, Infrastructures.Services.ApplicationIngestionBackgroundService>();
 #endregion
 
 var app = builder.Build();
