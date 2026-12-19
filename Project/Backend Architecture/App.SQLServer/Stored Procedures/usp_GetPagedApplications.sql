@@ -31,7 +31,8 @@ BEGIN
             p.[Phone],
             p.[Email],
             p.[Address],
-            ISNULL(o.[Name], '') AS [OccupationName]
+            ISNULL(o.[Name], '') AS [OccupationName],
+            p.[RAWVERSION]
         FROM [mock].[Application] p WITH (NOLOCK)
         LEFT JOIN [mock].[Occupation] o WITH (NOLOCK) ON p.[OccupationId] = o.[Id]
         ORDER BY p.[Id] DESC
@@ -65,7 +66,8 @@ BEGIN
             p.[Phone],
             p.[Email],
             p.[Address],
-            ISNULL(o.[Name], '') AS [OccupationName]
+            ISNULL(o.[Name], '') AS [OccupationName],
+            p.[RAWVERSION]
         FROM (
             SELECT [Id] FROM [mock].[Application] WITH (NOLOCK) WHERE [Phone] LIKE @PrefixPatternV
             UNION
@@ -96,7 +98,8 @@ BEGIN
         p.[Phone],
         p.[Email],
         p.[Address],
-        ISNULL(o.[Name], '') AS [OccupationName]
+        ISNULL(o.[Name], '') AS [OccupationName],
+        p.[RAWVERSION]
     FROM [mock].[Application] p WITH (NOLOCK)
     LEFT JOIN [mock].[Occupation] o WITH (NOLOCK) ON p.[OccupationId] = o.[Id]
     WHERE p.[NameWithInitials] LIKE @PrefixPatternN

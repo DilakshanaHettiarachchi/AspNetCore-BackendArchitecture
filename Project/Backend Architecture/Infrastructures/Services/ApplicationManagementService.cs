@@ -1,11 +1,14 @@
 ﻿using Infrastructures.Storage;
+using Microsoft.AspNetCore.DataProtection;
 using Microsoft.Data.SqlClient;
 using Microsoft.Data.SqlClient.Server;
 using Microsoft.Extensions.Configuration;
+using Microsoft.VisualBasic;
 using SharedDomain.DTO;
 using SharedDomain.Models;
 using System.Collections.Concurrent;
 using System.Data;
+using System.Security.Cryptography;
 using System.Threading.Channels;
 
 namespace Infrastructures.Services
@@ -20,7 +23,7 @@ namespace Infrastructures.Services
         public BasicValidationWithDataResult<int> ValidateAndReserveNic(ApplicationRegisterlDTO model);
         public void ReleaseReservedNic(string nic);
         public Task<PagedResult<ApplicationModelDTO>> GetPagedApplicationsAsync(string filterContent, int pageNumber, int pageSize, CancellationToken ct = default);
-
+        public bool TryUnprotectId(string protectedId, out string rawId);
     }
 
     public class ApplicationManagementService : IApplicationManagementService
@@ -42,8 +45,8 @@ namespace Infrastructures.Services
             new("Address",             SqlDbType.NVarChar, 256),
             new("occupationId", SqlDbType.Int)
         ];
-
-        public ApplicationManagementService(IMasterDataStoreService masterDataStoreService, IConfiguration configuration, ApplicationRollingDiskWALQueue walQueue)
+        private readonly IDataProtector _idProtector;
+        public ApplicationManagementService(IMasterDataStoreService masterDataStoreService, IConfiguration configuration, ApplicationRollingDiskWALQueue walQueue, IDataProtectionProvider dataProtectionProvider)
         {
             _masterDataStoreService = masterDataStoreService;
             _walQueue = walQueue;
@@ -58,6 +61,7 @@ namespace Infrastructures.Services
             _connectionString = Environment.GetEnvironmentVariable("DefaultConnection")
                         ?? configuration.GetConnectionString("DefaultConnection")
                         ?? throw new InvalidOperationException("Database connection string is not configured.");
+            _idProtector = dataProtectionProvider.CreateProtector("BackendArchitecture.Application.Id.v1");
         }
 
         public ChannelReader<ApplicationRegisterlDTOStruct> Reader => _channel.Reader;
@@ -258,8 +262,16 @@ namespace Infrastructures.Services
                         Phone = reader.IsDBNull(4) ? string.Empty : reader.GetString(4),
                         Email = reader.IsDBNull(5) ? string.Empty : reader.GetString(5),
                         Address = reader.IsDBNull(6) ? string.Empty : reader.GetString(6),
-                        OccupationName = reader.IsDBNull(7) ? string.Empty : reader.GetString(7)
+                        OccupationName = reader.IsDBNull(7) ? string.Empty : reader.GetString(7),
+                        RowVersion = reader.IsDBNull(8) ? string.Empty: Convert.ToBase64String(reader.GetFieldValue<byte[]>(8)),
+
                     });
+                }
+
+                //Protect
+                foreach (var raw in items)
+                {
+                    raw.Id = _idProtector.Protect(raw.Id);
                 }
             }
 
@@ -278,6 +290,23 @@ namespace Infrastructures.Services
             result.UpdateDescription();
 
             return result;
+        }
+        public bool TryUnprotectId(string protectedId, out string rawId)
+        {
+            rawId = string.Empty;
+            if (string.IsNullOrWhiteSpace(protectedId))
+                return false;
+
+            try
+            {
+                var plain = _idProtector.Unprotect(protectedId);
+                rawId = plain;
+                return true;
+            }
+            catch (CryptographicException)
+            {
+                return false;
+            }
         }
     }
 }

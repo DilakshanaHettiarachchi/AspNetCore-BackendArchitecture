@@ -1,11 +1,16 @@
-﻿using Infrastructures.Attributes;
+﻿using Azure.Core;
+using DatabaseAccess.Persistence;
+using Infrastructures.Attributes;
 using Infrastructures.Services;
 using Microsoft.AspNetCore.Authorization;
+using Microsoft.AspNetCore.DataProtection;
 using Microsoft.AspNetCore.Mvc;
+using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Caching.Memory;
 using SharedDomain.DTO;
 using SharedDomain.Models;
 using System.Diagnostics;
+using System.Security.Cryptography;
 
 namespace App.Web.Controllers
 {
@@ -133,7 +138,6 @@ namespace App.Web.Controllers
 
                     // Cache the result for 15 seconds
                     _applicayionSearchCache.Set(cacheKey, result, TimeSpan.FromSeconds(15));
-
                     return new JsonResult(new AjaxSubmitResponseDTO<PagedResult<ApplicationModelDTO>>
                     {
                         StatusCode = StatusCodes.Status200OK,
@@ -152,17 +156,94 @@ namespace App.Web.Controllers
             }
             catch (Exception ex)
             {
-                Debug.WriteLine(ex, "Error occurred while fetching persons.");
+                Debug.WriteLine(ex, "Error occurred while fetching application.");
                 return new JsonResult(new AjaxSubmitResponseDTO<PagedResult<ApplicationModelDTO>>
                 {
                     StatusCode = StatusCodes.Status500InternalServerError,
-                    Message = "Error occurred while fetching persons.",
+                    Message = "Error occurred while fetching application.",
                     Data = new PagedResult<ApplicationModelDTO>(),
                 })
                 {
                     StatusCode = StatusCodes.Status500InternalServerError
                 };
             }
+        }
+
+        [HttpGet("/application/edit")]
+        //[HttpPost("/application/edit")]
+        //[VerifyRequestVersion(jsonResponse: true)]
+        //[VerificationToken(jsonResponse: true)]
+        //[ValidateModel(typeof(ApplicationRegisterlDTO), jsonResponse: true)]
+        public async Task<JsonResult> Update(string target, string rawversion)
+        {
+            bool identityValidated = applicationManagement.TryUnprotectId(target, out string realId);
+            if (!identityValidated)
+            {
+                return new JsonResult(new AjaxSubmitResponseDTO
+                {
+                    StatusCode = StatusCodes.Status400BadRequest,
+                    Message = "Invalid or tampered record identifier."
+                })
+                {
+                    StatusCode = StatusCodes.Status400BadRequest
+                };
+            }
+
+            byte[] originalRowVer;
+            try
+            {
+                originalRowVer = Convert.FromBase64String(rawversion);
+                if (originalRowVer.Length != 8)
+                    throw new FormatException();
+            }
+            catch
+            {
+                return new JsonResult(new AjaxSubmitResponseDTO
+                {
+                    StatusCode = StatusCodes.Status400BadRequest,
+                    Message = "Invalid row version format."
+                })
+                { StatusCode = StatusCodes.Status400BadRequest };
+            }
+
+            await using var context = Request.HttpContext.RequestServices.GetRequiredService<AppDbContext>();
+            var record = await context.Applications.FirstOrDefaultAsync(x => x.Code == realId);
+            if (record == null)
+            {
+                return new JsonResult(new AjaxSubmitResponseDTO
+                {
+                    StatusCode = StatusCodes.Status404NotFound,
+                    Message = "Record not found."
+                })
+                { StatusCode = StatusCodes.Status404NotFound };
+            }
+
+            context.Entry(record).Property(x => x.Rawversion).OriginalValue = originalRowVer;
+            Debug.WriteLine("Run the update process from model (ex) NIC = model.NIC etc...");
+
+            try
+            {
+                record.NameWithInitials = $"Update {record.NameWithInitials} {DateTime.Now.Ticks}";
+                await context.SaveChangesAsync();
+            }
+            catch (DbUpdateConcurrencyException)
+            {
+                return new JsonResult(new AjaxSubmitResponseDTO
+                {
+                    StatusCode = StatusCodes.Status409Conflict,
+                    Message = "This record was modified by another user. Please refresh the page and try again."
+                })
+                { StatusCode = StatusCodes.Status409Conflict };
+            }
+
+            return new JsonResult(new AjaxSubmitResponseDTO
+            {
+                StatusCode = StatusCodes.Status200OK,
+                Message = $"Application update completed. New RowVersion: {Convert.ToBase64String(record.Rawversion)}"
+            })
+            {
+                StatusCode = StatusCodes.Status200OK
+            };
         }
     }
 }

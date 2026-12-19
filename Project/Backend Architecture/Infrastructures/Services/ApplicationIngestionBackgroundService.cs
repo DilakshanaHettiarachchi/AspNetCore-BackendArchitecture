@@ -30,7 +30,7 @@ namespace Infrastructures.Services
 
                     if (count > 0)
                     {
-                        var (total, inserted, failed) = await applicationManager.FlushBatchToSqlAsync(
+                        var (total, inserted, failed) = await _applicationManager.FlushBatchToSqlAsync(
                             buffer,
                             count,
                             _connectionString,

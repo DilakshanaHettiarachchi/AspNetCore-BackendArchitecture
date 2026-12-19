@@ -23,6 +23,7 @@ builder.Services.AddValidatorsFromAssemblyContaining<ApplicationRegisterValidato
 
 builder.Services.AddHostedService<Infrastructures.Services.ApplicationBootupService>();
 builder.Services.AddSingleton<IHostedService, Infrastructures.Services.ApplicationIngestionBackgroundService>();
+builder.Services.AddDataProtection();
 #endregion
 
 var app = builder.Build();

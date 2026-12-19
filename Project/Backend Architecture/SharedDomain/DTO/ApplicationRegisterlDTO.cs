@@ -2,6 +2,7 @@
 {
     public record ApplicationRegisterlDTO
     {
+        public string Id { get; set; } = string.Empty;
         public string NIC { get; set; } = string.Empty;
         public string NameWithInitials { get; set; } = string.Empty;
         public DateOnly? DOB { get; set; }
@@ -9,6 +10,7 @@
         public string Email { get; set; } = string.Empty;
         public string Address { get; set; } = string.Empty;
         public string OccupationId { get; set; } = string.Empty;
+        public string RowVersion { get; set; } = string.Empty;
     }
 
     public readonly record struct ApplicationRegisterlDTOStruct(
