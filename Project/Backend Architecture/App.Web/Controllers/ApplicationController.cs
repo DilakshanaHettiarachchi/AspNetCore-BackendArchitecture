@@ -2,13 +2,19 @@
 using Infrastructures.Services;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
+using Microsoft.Extensions.Caching.Memory;
 using SharedDomain.DTO;
+using SharedDomain.Models;
+using System.Diagnostics;
 
 namespace App.Web.Controllers
 {
     [AllowAnonymous]
     public class ApplicationController(IApplicationManagementService applicationManagement, IMasterDataStoreService masterDataStoreService) : Controller
     {
+        private static readonly MemoryCache _applicayionSearchCache = new(new MemoryCacheOptions());
+        private static readonly SemaphoreSlim _databseGate = new(60, 60);
+
         [HttpGet("/application/register")]
         [StoreInMemory]
         public IActionResult Register()
@@ -67,6 +73,96 @@ namespace App.Web.Controllers
             {
                 StatusCode = StatusCodes.Status200OK
             };
+        }
+
+        [HttpGet("/application/get")]
+        public async Task<JsonResult> GetApplications(int pageIndex, string? filterContext)
+        {
+            try
+            {
+                // Normalize inputs
+                int safePage = pageIndex < 1 ? 1 : pageIndex;
+                string normalizedFilter = filterContext?.Trim() ?? string.Empty;
+
+                // 1. Optional: Stop heavy 1-2 character wildcard scans before hitting RAM/DB
+                if (normalizedFilter.Length > 0 && normalizedFilter.Length < 3)
+                {
+                    return new JsonResult(new AjaxSubmitResponseDTO<PagedResult<ApplicationModelDTO>>
+                    {
+                        StatusCode = StatusCodes.Status200OK,
+                        Message = "Enter at least 3 characters to search.",
+                        Data = new PagedResult<ApplicationModelDTO>(),
+                    })
+                    {
+                        StatusCode = StatusCodes.Status200OK
+                    };
+                }
+
+                // 2. Micro-Cache Check (RAM - 0.1ms, Zero DB Hit)
+                string cacheKey = $"p:{safePage}:{normalizedFilter.ToLowerInvariant()}";
+                if (_applicayionSearchCache.TryGetValue(cacheKey, out PagedResult<ApplicationModelDTO>? cachedResult) && cachedResult is not null)
+                {
+                    return new JsonResult(new AjaxSubmitResponseDTO<PagedResult<ApplicationModelDTO>>
+                    {
+                        StatusCode = StatusCodes.Status200OK,
+                        Message = cachedResult.Description,
+                        Data = cachedResult,
+                    })
+                    {
+                        StatusCode = StatusCodes.Status200OK
+                    };
+                }
+
+                // 3. Cache Miss -> Gatekeeper check
+                if (!_databseGate.Wait(0))
+                {
+                    return new JsonResult(new AjaxSubmitResponseDTO<PagedResult<ApplicationModelDTO>>
+                    {
+                        StatusCode = StatusCodes.Status429TooManyRequests,
+                        Message = "Server busy, try again.",
+                        Data = new PagedResult<ApplicationModelDTO>(),
+                    })
+                    {
+                        StatusCode = StatusCodes.Status429TooManyRequests
+                    };
+                }
+
+                try
+                {
+                    var result = await applicationManagement.GetPagedApplicationsAsync(normalizedFilter, safePage, 25);
+
+                    // Cache the result for 15 seconds
+                    _applicayionSearchCache.Set(cacheKey, result, TimeSpan.FromSeconds(15));
+
+                    return new JsonResult(new AjaxSubmitResponseDTO<PagedResult<ApplicationModelDTO>>
+                    {
+                        StatusCode = StatusCodes.Status200OK,
+                        Message = result.Description,
+                        Data = result,
+                    })
+                    {
+                        StatusCode = StatusCodes.Status200OK
+                    };
+                }
+                finally
+                {
+                    // CRITICAL: Always release the slot even if an exception occurs!
+                    _databseGate.Release();
+                }
+            }
+            catch (Exception ex)
+            {
+                Debug.WriteLine(ex, "Error occurred while fetching persons.");
+                return new JsonResult(new AjaxSubmitResponseDTO<PagedResult<ApplicationModelDTO>>
+                {
+                    StatusCode = StatusCodes.Status500InternalServerError,
+                    Message = "Error occurred while fetching persons.",
+                    Data = new PagedResult<ApplicationModelDTO>(),
+                })
+                {
+                    StatusCode = StatusCodes.Status500InternalServerError
+                };
+            }
         }
     }
 }

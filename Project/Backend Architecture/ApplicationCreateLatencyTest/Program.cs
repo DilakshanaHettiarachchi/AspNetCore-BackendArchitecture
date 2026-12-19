@@ -14,7 +14,7 @@ namespace ApplicationCreateLatencyTest
         private static readonly string verifyRequestVersionGetEndpoint = "/api/cache/version";
         private static readonly string loadVerificationTokenEndpoint = "/api/token/verification-token";
 
-        private static readonly int totalRequests = 10_00_000;
+        private static readonly int totalRequests = 100_000;
         private static readonly int concurrency = 256; // Parallel active workers
         private static readonly double pooledConnectionLifetime = 2; // Minutes
 

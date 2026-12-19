@@ -1,4 +1,4 @@
-﻿CREATE PROCEDURE [mock].[usp_BulkInsertPersons]
+﻿CREATE PROCEDURE [mock].[usp_BulkInsertApplicatiuons]
     @Batch [mock].[PersonRegisterBatchType] READONLY
 AS
 BEGIN

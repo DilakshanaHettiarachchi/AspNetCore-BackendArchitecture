@@ -3,6 +3,7 @@ using Microsoft.Data.SqlClient;
 using Microsoft.Data.SqlClient.Server;
 using Microsoft.Extensions.Configuration;
 using SharedDomain.DTO;
+using SharedDomain.Models;
 using System.Collections.Concurrent;
 using System.Data;
 using System.Threading.Channels;
@@ -18,6 +19,8 @@ namespace Infrastructures.Services
         public void WarmupExistingNic(ReadOnlySpan<char> nic);
         public BasicValidationWithDataResult<int> ValidateAndReserveNic(ApplicationRegisterlDTO model);
         public void ReleaseReservedNic(string nic);
+        public Task<PagedResult<ApplicationModelDTO>> GetPagedApplicationsAsync(string filterContent, int pageNumber, int pageSize, CancellationToken ct = default);
+
     }
 
     public class ApplicationManagementService : IApplicationManagementService
@@ -57,7 +60,6 @@ namespace Infrastructures.Services
                         ?? throw new InvalidOperationException("Database connection string is not configured.");
         }
 
-
         public ChannelReader<ApplicationRegisterlDTOStruct> Reader => _channel.Reader;
 
         public async Task<(int Total, int Inserted, int Failed)> FlushBatchToSqlAsync(ApplicationRegisterlDTOStruct[] buffer, int count, string connectionString, CancellationToken ct)
@@ -65,7 +67,7 @@ namespace Infrastructures.Services
             await using var conn = new SqlConnection(connectionString);
             await conn.OpenAsync(ct);
 
-            await using var cmd = new SqlCommand("[mock].[usp_BulkInsertPersons]", conn)
+            await using var cmd = new SqlCommand("[mock].[usp_BulkInsertApplicatiuons]", conn)
             {
                 CommandType = CommandType.StoredProcedure,
                 CommandTimeout = 30
@@ -208,6 +210,74 @@ namespace Infrastructures.Services
             }
 
             return hash;
+        }
+
+        public async Task<PagedResult<ApplicationModelDTO>> GetPagedApplicationsAsync(string filterContent, int pageNumber, int pageSize, CancellationToken ct = default)
+        {
+            // Defensive check
+            if (pageNumber < 1) pageNumber = 1;
+            if (pageSize < 1) pageSize = 20;
+            if (pageSize > 100) pageSize = 100;
+
+            var items = new List<ApplicationModelDTO>(pageSize);
+            long totalCount = 0;
+
+            await using var connection = new SqlConnection(_connectionString);
+            await connection.OpenAsync(ct);
+
+            await using var command = new SqlCommand("[mock].[usp_GetPagedApplications]", connection)
+            {
+                CommandType = CommandType.StoredProcedure,
+                CommandTimeout = 30
+            };
+
+            command.Parameters.Add("@FilterContent", SqlDbType.NVarChar, 150).Value =
+                string.IsNullOrWhiteSpace(filterContent) ? DBNull.Value : filterContent.Trim();
+            command.Parameters.Add("@PageNumber", SqlDbType.Int).Value = pageNumber;
+            command.Parameters.Add("@PageSize", SqlDbType.Int).Value = pageSize;
+
+            await using var reader = await command.ExecuteReaderAsync(CommandBehavior.SequentialAccess, ct);
+
+            // 1. Read TotalCount (Result Set 1)
+            if (await reader.ReadAsync(ct))
+            {
+                totalCount = reader.GetInt64(0);
+            }
+
+            // 2. Move to Paged Rows (Result Set 2)
+            if (totalCount > 0 && await reader.NextResultAsync(ct))
+            {
+                while (await reader.ReadAsync(ct))
+                {
+                    items.Add(new ApplicationModelDTO
+                    {
+                        Id = reader.IsDBNull(0) ? string.Empty : reader.GetString(0),
+                        NIC = reader.IsDBNull(1) ? string.Empty : reader.GetString(1),
+                        NameWithInitials = reader.IsDBNull(2) ? string.Empty : reader.GetString(2),
+                        DOB = reader.IsDBNull(3) ? string.Empty : reader.GetString(3),
+                        Phone = reader.IsDBNull(4) ? string.Empty : reader.GetString(4),
+                        Email = reader.IsDBNull(5) ? string.Empty : reader.GetString(5),
+                        Address = reader.IsDBNull(6) ? string.Empty : reader.GetString(6),
+                        OccupationName = reader.IsDBNull(7) ? string.Empty : reader.GetString(7)
+                    });
+                }
+            }
+
+            int totalPageCount = totalCount > 0
+                ? (int)Math.Ceiling((double)totalCount / pageSize)
+                : 0;
+
+            var result = new PagedResult<ApplicationModelDTO>
+            {
+                TotalPageCount = totalPageCount,
+                PageSize = pageSize,
+                CurrentPageNumber = totalPageCount > 0 ? pageNumber : 0,
+                Items = items
+            };
+
+            result.UpdateDescription();
+
+            return result;
         }
     }
 }
