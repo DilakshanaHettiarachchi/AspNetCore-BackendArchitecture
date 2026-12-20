@@ -222,35 +222,35 @@ namespace Infrastructures.Storage
 
         private string GetSegmentPath(long segmentId) => Path.Combine(_walDirectory, $"wal_{segmentId:D8}.bin");
 
-        private void InitializeSegments()
-        {
-            if (File.Exists(_cursorFilePath))
-            {
-                byte[] bytes = File.ReadAllBytes(_cursorFilePath);
-                if (bytes.Length == 16)
-                {
-                    _currentReadSegmentId = BinaryPrimitives.ReadInt64LittleEndian(bytes.AsSpan(0, 8));
-                    _currentReadOffset = BinaryPrimitives.ReadInt64LittleEndian(bytes.AsSpan(8, 8));
-                }
-            }
+        //private void InitializeSegments()
+        //{
+        //    if (File.Exists(_cursorFilePath))
+        //    {
+        //        byte[] bytes = File.ReadAllBytes(_cursorFilePath);
+        //        if (bytes.Length == 16)
+        //        {
+        //            _currentReadSegmentId = BinaryPrimitives.ReadInt64LittleEndian(bytes.AsSpan(0, 8));
+        //            _currentReadOffset = BinaryPrimitives.ReadInt64LittleEndian(bytes.AsSpan(8, 8));
+        //        }
+        //    }
 
-            var existingFiles = Directory.GetFiles(_walDirectory, "wal_*.bin")
-                .Select(f => long.Parse(Path.GetFileNameWithoutExtension(f).AsSpan(4)))
-                .OrderBy(id => id)
-                .ToList();
+        //    var existingFiles = Directory.GetFiles(_walDirectory, "wal_*.bin")
+        //        .Select(f => long.Parse(Path.GetFileNameWithoutExtension(f).AsSpan(4)))
+        //        .OrderBy(id => id)
+        //        .ToList();
 
-            if (existingFiles.Count > 0)
-            {
-                _activeWriteSegmentId = existingFiles[^1];
-                if (_currentReadSegmentId == 0) _currentReadSegmentId = existingFiles[0];
-            }
-            else
-            {
-                _activeWriteSegmentId = 1;
-                _currentReadSegmentId = 1;
-                _currentReadOffset = 0;
-            }
-        }
+        //    if (existingFiles.Count > 0)
+        //    {
+        //        _activeWriteSegmentId = existingFiles[^1];
+        //        if (_currentReadSegmentId == 0) _currentReadSegmentId = existingFiles[0];
+        //    }
+        //    else
+        //    {
+        //        _activeWriteSegmentId = 1;
+        //        _currentReadSegmentId = 1;
+        //        _currentReadOffset = 0;
+        //    }
+        //}
 
         public async ValueTask DisposeAsync()
         {

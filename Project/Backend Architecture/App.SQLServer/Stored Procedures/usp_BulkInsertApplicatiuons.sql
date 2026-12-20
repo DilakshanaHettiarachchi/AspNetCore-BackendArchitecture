@@ -15,7 +15,6 @@ BEGIN
         [FailReason] VARCHAR(50)  NOT NULL
     );
 
-    -- 1. Batch එක ඇතුළේ Duplicate NICs Rank කරනවා
     WITH RankedBatch AS
     (
         SELECT 
@@ -23,7 +22,6 @@ BEGIN
             ROW_NUMBER() OVER (PARTITION BY b.[NIC] ORDER BY b.[RowIndex] ASC) AS NicDupRank
         FROM @Batch b
     )
-    -- 2. Fail වෙන Records හඳුනාගන්නවා (Duplicate NIC හෝ Invalid Occupation)
     INSERT INTO @FailedRecords ([RowIndex], [NIC], [FailReason])
     SELECT 
         rb.[RowIndex],
@@ -42,7 +40,6 @@ BEGIN
        OR pNic.[Id] IS NOT NULL
        OR o.[Id] IS NULL;
 
-    -- 3. Valid Records ටික Bulk Insert කරනවා ([Code] SQL Sequence එකෙන් හැදෙනවා!)
     BEGIN TRY
         BEGIN TRANSACTION;
 

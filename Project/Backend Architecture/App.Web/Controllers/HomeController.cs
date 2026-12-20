@@ -11,11 +11,11 @@ namespace App.Web.Controllers
     {
         private readonly ILogger<HomeController> _logger = logger;
 
-        [StoreInMemory]
+        //[StoreInMemory]
         public IActionResult Index() => View();
 
         [HttpGet("/home/about")]
-        [StoreInMemory]
+        //[StoreInMemory]
         public IActionResult About() => View();
 
         [ResponseCache(Duration = 0, Location = ResponseCacheLocation.None, NoStore = true)]

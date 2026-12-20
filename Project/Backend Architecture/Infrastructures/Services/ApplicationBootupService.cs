@@ -5,11 +5,10 @@ using System.Diagnostics;
 
 namespace Infrastructures.Services
 {
-    public class ApplicationBootupService(IMasterDataStoreService masterDataStoreService, ILogger<ApplicationBootupService> logger, IConfiguration configuration, IApplicationManagementService applicationManagementService) : IHostedService
+    public class ApplicationBootupService(IMasterDataStoreService masterDataStoreService, ILogger<ApplicationBootupService> logger) : IHostedService
     {
         public async Task StartAsync(CancellationToken cancellationToken)
         {
-            string connectionString = configuration.GetConnectionString("DefaultConnection") ?? throw new InvalidOperationException("Connection string 'DefaultConnection' not found.");
             #region Cache Service
             masterDataStoreService.SetInitialCacheVersion(1000);
             await masterDataStoreService.UpdateMasterDataCache(cancellationToken);
