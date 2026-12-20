@@ -1,4 +1,4 @@
-﻿CREATE SEQUENCE [mock].[Seq_PersonCode]
+﻿CREATE SEQUENCE [mock].[Seq_ApplicationCode]
 		AS BIGINT
 		START WITH 1
 		INCREMENT BY 1

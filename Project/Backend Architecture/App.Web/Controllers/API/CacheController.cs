@@ -1,8 +1,10 @@
 ﻿using Infrastructures.Services;
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 
 namespace App.Web.Controllers.API
 {
+    [AllowAnonymous]
     [Route("api/[controller]")]
     [ApiController]
     public class CacheController(IMasterDataStoreService masterDataStoreService, ICachedPageService cachedPageService) : ControllerBase
@@ -53,6 +55,21 @@ namespace App.Web.Controllers.API
                 status = 200,
                 message = "Cached pages cleared successfully."
             });
+        }
+
+        [HttpGet("release-nic-cache")]
+        public IActionResult ReleaseNicCache([FromServices] IApplicationManagementService applicationManagement)
+        {
+            applicationManagement.ReleaseNicCache();
+            return Ok(new { message = "NIC hash cache released from RAM." });
+        }
+
+        [HttpGet("reload-nic-cache")]
+        public async Task<IActionResult> ReloadNicCache([FromServices] IApplicationManagementService applicationManagement, [FromServices] IConfiguration config, CancellationToken ct)
+        {
+            string connStr = config.GetConnectionString("DefaultConnection")!;
+            int count = await applicationManagement.ReloadCacheAsync(connStr, ct);
+            return Ok(new { message = "NIC hash cache reloaded.", count });
         }
     }
 }

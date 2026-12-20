@@ -1,16 +1,13 @@
-﻿using Azure.Core;
-using DatabaseAccess.Persistence;
+﻿using DatabaseAccess.Persistence;
 using Infrastructures.Attributes;
 using Infrastructures.Services;
 using Microsoft.AspNetCore.Authorization;
-using Microsoft.AspNetCore.DataProtection;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Caching.Memory;
 using SharedDomain.DTO;
 using SharedDomain.Models;
 using System.Diagnostics;
-using System.Security.Cryptography;
 
 namespace App.Web.Controllers
 {

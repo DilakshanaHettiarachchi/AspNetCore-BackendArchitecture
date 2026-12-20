@@ -1,5 +1,5 @@
 ﻿CREATE PROCEDURE [mock].[usp_BulkInsertApplicatiuons]
-    @Batch [mock].[PersonRegisterBatchType] READONLY
+    @Batch [mock].[ApplicationRegisterBatchType] READONLY
 AS
 BEGIN
     SET NOCOUNT ON;
@@ -60,7 +60,7 @@ BEGIN
         )
         SELECT 
             b.[Id],
-            CONCAT('PER-', RIGHT(CONCAT('00000000', NEXT VALUE FOR [mock].[Seq_PersonCode]), 8)),
+            CONCAT('APPl-', RIGHT(CONCAT('00000000', NEXT VALUE FOR [mock].[Seq_ApplicationCode]), 8)),
             b.[NIC],
             b.[NameWithInitials],
             b.[DOB],

@@ -9,30 +9,30 @@
     [Email] NVARCHAR(128) NOT NULL,
     [Address] NVARCHAR(256) NOT NULL,
     [OccupationId] INT NOT NULL,
-    [CreatedAt] DATETIME2(0) NOT NULL CONSTRAINT [DF_Person_CreatedAt] DEFAULT (SYSUTCDATETIME()),
+    [CreatedAt] DATETIME2(0) NOT NULL CONSTRAINT [DF_Application_CreatedAt] DEFAULT (SYSUTCDATETIME()),
     [RAWVERSION] ROWVERSION NOT NULL, 
 
-    CONSTRAINT [PK_Person] PRIMARY KEY CLUSTERED ([Id]),
-    CONSTRAINT [UQ_Person_Code] UNIQUE ([Code]),
-    CONSTRAINT [UQ_Person_NIC] UNIQUE ([NIC]),
-    CONSTRAINT [FK_Person_Occupation] FOREIGN KEY ([OccupationId]) 
+    CONSTRAINT [PK_Application] PRIMARY KEY CLUSTERED ([Id]),
+    CONSTRAINT [UQ_Application_Code] UNIQUE ([Code]),
+    CONSTRAINT [UQ_Application_NIC] UNIQUE ([NIC]),
+    CONSTRAINT [FK_Application_Occupation] FOREIGN KEY ([OccupationId]) 
         REFERENCES [mock].[Occupation]([Id])
 );
 GO
 
-CREATE NONCLUSTERED INDEX [IX_Person_AppliedOccupationId]
+CREATE NONCLUSTERED INDEX [IX_Application_AppliedOccupationId]
 ON [mock].[Application] ([OccupationId])
 INCLUDE ([NameWithInitials], [NIC], [Phone], [Email]);
 GO
 
-CREATE NONCLUSTERED INDEX [IX_Person_NIC]
+CREATE NONCLUSTERED INDEX [IX_Application_NIC]
     ON [mock].[Application] ([NIC]);
 GO
 
-CREATE NONCLUSTERED INDEX [IX_Person_NameWithInitials]
+CREATE NONCLUSTERED INDEX [IX_Application_NameWithInitials]
     ON [mock].[Application] ([NameWithInitials]);
 GO
 
-CREATE NONCLUSTERED INDEX [IX_Person_Phone]
+CREATE NONCLUSTERED INDEX [IX_Application_Phone]
     ON [mock].[Application] ([Phone]);
 GO

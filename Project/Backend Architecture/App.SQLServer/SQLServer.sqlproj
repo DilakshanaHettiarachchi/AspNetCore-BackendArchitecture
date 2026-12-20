@@ -68,8 +68,8 @@
     <Build Include="Tables\mock.Occupation.sql" />
     <Build Include="Tables\mock.Application.sql" />
     <Build Include="Stored Procedures\usp_BulkInsertApplicatiuons.sql" />
-    <Build Include="Table Parameters\PersonRegisterBatchType.sql" />
-    <Build Include="Sequences\Seq_PersonCode.sql" />
+    <Build Include="Table Parameters\ApplicationRegisterBatchType.sql" />
+    <Build Include="Sequences\Seq_ApplicationCode.sql" />
     <Build Include="Stored Procedures\usp_GetPagedApplications.sql" />
   </ItemGroup>
   <ItemGroup>

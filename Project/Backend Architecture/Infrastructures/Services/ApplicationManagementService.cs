@@ -3,11 +3,11 @@ using Microsoft.AspNetCore.DataProtection;
 using Microsoft.Data.SqlClient;
 using Microsoft.Data.SqlClient.Server;
 using Microsoft.Extensions.Configuration;
-using Microsoft.VisualBasic;
 using SharedDomain.DTO;
 using SharedDomain.Models;
 using System.Collections.Concurrent;
 using System.Data;
+using System.Runtime;
 using System.Security.Cryptography;
 using System.Threading.Channels;
 
@@ -24,15 +24,19 @@ namespace Infrastructures.Services
         public void ReleaseReservedNic(string nic);
         public Task<PagedResult<ApplicationModelDTO>> GetPagedApplicationsAsync(string filterContent, int pageNumber, int pageSize, CancellationToken ct = default);
         public bool TryUnprotectId(string protectedId, out string rawId);
+        public Task WarmupFromDatabaseAsync(ConcurrentDictionary<ulong, byte> cache, string connectionString, CancellationToken ct = default);
+        public void ReleaseNicCache();
+        public Task<int> ReloadCacheAsync(string connectionString, CancellationToken ct = default);
     }
 
     public class ApplicationManagementService : IApplicationManagementService
     {
         private readonly string _connectionString;
+        private readonly SemaphoreSlim _reloadGate = new(1, 1);
         private readonly IMasterDataStoreService _masterDataStoreService;
         private readonly Channel<ApplicationRegisterlDTOStruct> _channel;
         private readonly ApplicationRollingDiskWALQueue _walQueue;
-        private readonly ConcurrentDictionary<ulong, byte> _registeredNicHashes = new(concurrencyLevel: Environment.ProcessorCount * 2, capacity: 20_500_000);
+        private volatile ConcurrentDictionary<ulong, byte> _registeredNicHashes = new(concurrencyLevel: Environment.ProcessorCount * 2, capacity: 100_000);
         private static readonly SqlMetaData[] ApplicationTvpMetaData =
         [
             new("RowIndex",            SqlDbType.Int),
@@ -46,6 +50,37 @@ namespace Infrastructures.Services
             new("occupationId", SqlDbType.Int)
         ];
         private readonly IDataProtector _idProtector;
+
+        public async Task<int> ReloadCacheAsync(string connectionString, CancellationToken ct = default)
+        {
+            if (!await _reloadGate.WaitAsync(0, ct))
+                throw new InvalidOperationException("Cache reload is already in progress.");
+
+            try
+            {
+                var newCache = new ConcurrentDictionary<ulong, byte>(
+                    concurrencyLevel: Environment.ProcessorCount * 2,
+                    capacity: 1_100_000); // Actual expected count එකට ගැළපෙන්න
+
+                await WarmupFromDatabaseAsync(newCache, connectionString, ct);
+
+                // Atomic reference swap — zero downtime!
+                _registeredNicHashes = newCache;
+                return newCache.Count;
+            }
+            finally
+            {
+                _reloadGate.Release();
+            }
+        }
+
+        public void ReleaseNicCache()
+        {
+            _registeredNicHashes.Clear();
+            GCSettings.LargeObjectHeapCompactionMode = GCLargeObjectHeapCompactionMode.CompactOnce;
+            GC.Collect(GC.MaxGeneration, GCCollectionMode.Aggressive, blocking: true, compacting: true);
+        }
+
         public ApplicationManagementService(IMasterDataStoreService masterDataStoreService, IConfiguration configuration, ApplicationRollingDiskWALQueue walQueue, IDataProtectionProvider dataProtectionProvider)
         {
             _masterDataStoreService = masterDataStoreService;
@@ -79,7 +114,7 @@ namespace Infrastructures.Services
 
             var tvpParam = cmd.Parameters.AddWithValue("@Batch", StreamBatchToSql(buffer, count));
             tvpParam.SqlDbType = SqlDbType.Structured;
-            tvpParam.TypeName = "[mock].[PersonRegisterBatchType]";
+            tvpParam.TypeName = "[mock].[ApplicationRegisterBatchType]";
 
             await using var reader = await cmd.ExecuteReaderAsync(ct);
 
@@ -134,6 +169,35 @@ namespace Infrastructures.Services
             }
 
             return BasicValidationWithDataResult<int>.Success(appliedOccupationId);
+        }
+
+        public async Task WarmupFromDatabaseAsync(ConcurrentDictionary<ulong, byte> cache, string connectionString, CancellationToken ct = default)
+        {
+            _registeredNicHashes = cache;
+            char[] rentBuffer = new char[64];
+            const string sql = "SELECT [NIC] FROM [mock].[Application] WITH (NOLOCK);";
+            await using var conn = new SqlConnection(connectionString);
+            await conn.OpenAsync(ct);
+
+            await using var cmd = new SqlCommand(sql, conn)
+            {
+                CommandTimeout = 300 // 5 mins for multi-million row streams
+            };
+
+            await using var reader = await cmd.ExecuteReaderAsync(CommandBehavior.SequentialAccess | CommandBehavior.SingleResult, ct);
+            while (await reader.ReadAsync(ct))
+            {
+                if (reader.IsDBNull(0)) continue;
+
+                long charsRead = reader.GetChars(0, 0, rentBuffer, 0, rentBuffer.Length);
+                ulong hash = ComputeNicHash(rentBuffer, (int)charsRead);
+                _registeredNicHashes.TryAdd(hash, 1);
+            }
+        }
+
+        private static ulong ComputeNicHash(char[] buffer, int length)
+        {
+            return ComputeNicHash(buffer.AsSpan(0, length));
         }
 
         public BasicValidationWithDataResult<int> ValidateDTOPayload(ApplicationRegisterlDTO model)
@@ -263,7 +327,7 @@ namespace Infrastructures.Services
                         Email = reader.IsDBNull(5) ? string.Empty : reader.GetString(5),
                         Address = reader.IsDBNull(6) ? string.Empty : reader.GetString(6),
                         OccupationName = reader.IsDBNull(7) ? string.Empty : reader.GetString(7),
-                        RowVersion = reader.IsDBNull(8) ? string.Empty: Convert.ToBase64String(reader.GetFieldValue<byte[]>(8)),
+                        RowVersion = reader.IsDBNull(8) ? string.Empty : Convert.ToBase64String(reader.GetFieldValue<byte[]>(8)),
 
                     });
                 }

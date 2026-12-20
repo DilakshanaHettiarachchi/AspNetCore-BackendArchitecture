@@ -1,4 +1,4 @@
-﻿CREATE TYPE [mock].[PersonRegisterBatchType] AS TABLE
+﻿CREATE TYPE [mock].[ApplicationRegisterBatchType] AS TABLE
 (
     [RowIndex]            INT            NOT NULL,
     [Id]                  NVARCHAR(128)  NOT NULL,
