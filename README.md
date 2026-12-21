@@ -1,6 +1,6 @@
 # ASP.NET Core 8 (C#) Backend Architecture
 
-High-throughput **ASP.NET Core 8** and **SQL Server** backend architecture PoCs built with pure .NET primitives. This project demonstrates how to solve real-world performance bottlenecks—such as CPU overhead, burst traffic write-loss, large-scale pagination, and concurrent update conflicts—without hiding behind heavy external middleware.
+High-throughput **ASP.NET Core 8** and **SQL Server** backend architecture PoCs built with pure .NET primitives. This project demonstrates how to solve real-world performance bottlenecks such as CPU overhead, burst traffic write loss, large-scale pagination, and concurrent update conflicts without hiding behind heavy external middleware.
 
 ---
 
@@ -11,7 +11,7 @@ Pre-rendered pages are cached in memory with **Brotli compression** to cut CPU o
 - **Tags:** `In-Memory Cache` · `Brotli`
 
 ### 02. Buffered POST Create (Zero-Loss Write Buffering)
-Write requests are buffered and flushed using batch inserts (SQL Server **Table-Valued Parameters**), protecting the database connection pool and absorbing traffic bursts smoothly without losing data.
+Write requests are buffered and flushed using batch inserts (SQL Server **Table Valued Parameters**), protecting the database connection pool and absorbing traffic bursts smoothly without losing data.
 - **Tags:** `Zero-Loss` · `TVP Bulk Insert`
 
 ### 03. High-Volume GET & Pagination
